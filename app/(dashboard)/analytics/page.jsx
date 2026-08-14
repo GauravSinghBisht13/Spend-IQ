@@ -100,7 +100,7 @@ function AnalyticsPageContent() {
       {/* ----------------------------------------- */}
 
       {!analyticsQuery.isLoading && analyticsQuery.data && (
-        <AiSection analytics={analyticsQuery.data} ai={aiQuery.data} />
+        <AISection analytics={analyticsQuery.data} ai={aiQuery.data} />
       )}
 
       {/* ----------------------------------------- */}
