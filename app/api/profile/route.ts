@@ -89,7 +89,6 @@ export async function PATCH(request: Request) {
         email,
         budget: Number(budget),
         currency,
-        password,
         phone,
         profession,
       },

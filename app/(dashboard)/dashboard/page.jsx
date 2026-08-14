@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { Suspense } from "react";
 import StatsCards from "./components/StatsCards";
 import { useQuery } from "@tanstack/react-query";
 import { getDashboardInfo } from "../../gateways/dashboardcall";
@@ -10,7 +10,7 @@ import ExpenseTrendChart from "./components/ExpenseTrendChart";
 import DateFilter from "./components/DateFilter";
 import { useSearchParams } from "next/navigation";
 
-const page = () => {
+function DashboardContent() {
   const searchParams = useSearchParams();
 
   const from = searchParams.get("from") || "";
@@ -72,21 +72,27 @@ const page = () => {
   ];
 
   return (
-    <div className="w-[95%] m-auto mt-4">
+    <div className="m-auto mt-4 w-[95%]">
       <StatsCards cards={cards} />
 
       {/* Date Filter */}
-      <div className="flex justify-end mt-6">
+      <div className="mt-6 flex justify-end">
         <DateFilter />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <ExpenseCategoryChart data={stats.categoryWise ?? []} />
 
         <ExpenseTrendChart data={data.expenseTrend ?? []} />
       </div>
     </div>
   );
-};
+}
 
-export default page;
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<p>Loading...</p>}>
+      <DashboardContent />
+    </Suspense>
+  );
+}

@@ -118,7 +118,7 @@ export function SignupForm({
                 <select
                   className="h-11 w-full rounded-xl border border-input bg-background px-4 text-sm outline-none focus:ring-2 focus:ring-green-500"
                   value={profession}
-                  onValueChange={setProfession}
+                  onChange={(e) => setProfession(e.target.value)}
                 >
                   <option value="">Select Profession</option>
                   <option>Student</option>

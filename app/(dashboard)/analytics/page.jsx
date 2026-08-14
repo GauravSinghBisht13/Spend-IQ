@@ -1,28 +1,30 @@
 "use client";
-import React from "react";
+
+import React, { Suspense } from "react";
 import AnalyticsFilter from "./components/AnalyticsFilter";
-import AISummaryCard from "./components/AISummaryCard";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { getAnalyticsInfo } from "../../gateways/analyticscall";
 import { getAIInsights } from "../../gateways/ai-analyticscall";
 import Loader from "../../components/Loader";
-import AIInsightsSection from "./components/AIInsightsSection";
-import AIConversation from "./components/AIConversation ";
-import AiSection from "./components/AISection";
+import AISection from "./components/AISection";
 import ExportAnalyticsButton from "./components/ExportAnalyticsButton";
 import AiChatbot from "./components/AiChatbot";
 
-const page = () => {
+function AnalyticsPageContent() {
   const searchParams = useSearchParams();
 
   const filter = searchParams.get("filter") || "";
   const from = searchParams.get("from") || "";
   const to = searchParams.get("to") || "";
 
-  // 1. Fetch Analytics
+  // -----------------------------------------
+  // ANALYTICS QUERY
+  // -----------------------------------------
+
   const analyticsQuery = useQuery({
     queryKey: ["analytics", filter, from, to],
+
     queryFn: () =>
       getAnalyticsInfo({
         filter,
@@ -31,9 +33,12 @@ const page = () => {
       }),
   });
 
-  console.log("analytics data from page ", analyticsQuery.data);
+  console.log("analytics data from page:", analyticsQuery.data);
 
-  // 2. Fetch AI only after analytics is available
+  // -----------------------------------------
+  // AI INSIGHTS QUERY
+  // -----------------------------------------
+
   const aiQuery = useQuery({
     queryKey: ["ai-insights", filter, from, to, analyticsQuery.data],
 
@@ -43,24 +48,26 @@ const page = () => {
   });
 
   return (
-    <>
-      <div className="w-[95%] mx-auto py-8 gap-2">
-        {/* Heading */}
+    <div className="w-[95%] mx-auto py-8">
+      {/* ----------------------------------------- */}
+      {/* HEADING */}
+      {/* ----------------------------------------- */}
 
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold tracking-tight text-gray-900">
-            Analytics
-            <span className="text-green-600"> & AI Insights</span>
-          </h1>
+      <div className="mb-8">
+        <h1 className="text-4xl font-bold tracking-tight text-gray-900">
+          Analytics
+          <span className="text-green-600"> & AI Insights</span>
+        </h1>
 
-          <p className="mt-2 text-gray-500 text-lg">
-            Understand your spending with interactive analytics and AI-powered
-            financial insights.
-          </p>
-        </div>
-
-        {/* Filter */}
+        <p className="mt-2 text-lg text-gray-500">
+          Understand your spending with interactive analytics and AI-powered
+          financial insights.
+        </p>
       </div>
+
+      {/* ----------------------------------------- */}
+      {/* EXPORT BUTTON */}
+      {/* ----------------------------------------- */}
 
       <ExportAnalyticsButton
         className="w-[95%] m-auto"
@@ -74,30 +81,47 @@ const page = () => {
         aiData={aiQuery.data}
       />
 
-      <div className="w-[95%] m-auto">
+      {/* ----------------------------------------- */}
+      {/* FILTER */}
+      {/* ----------------------------------------- */}
+
+      <div className="mt-6">
         <AnalyticsFilter />
-
-        {/* Placeholder */}
-
-        {/* Loading */}
-        {analyticsQuery.isLoading && <Loader />}
-
-        {/* Analytics Loaded */}
-        {!analyticsQuery.isLoading && analyticsQuery.data && (
-          // <AISummaryCard
-          //   analytics={analyticsQuery.data}
-          //   ai={aiQuery.data}
-          //   aiLoading={aiQuery.isLoading}
-          // />
-
-          <AiSection analytics={analyticsQuery.data} ai={aiQuery.data} />
-        )}
-        {!analyticsQuery.isLoading && analyticsQuery.data && (
-          <AiChatbot analyticsData={analyticsQuery.data} />
-        )}
       </div>
-    </>
-  );
-};
 
-export default page;
+      {/* ----------------------------------------- */}
+      {/* LOADING */}
+      {/* ----------------------------------------- */}
+
+      {analyticsQuery.isLoading && <Loader />}
+
+      {/* ----------------------------------------- */}
+      {/* ANALYTICS */}
+      {/* ----------------------------------------- */}
+
+      {!analyticsQuery.isLoading && analyticsQuery.data && (
+        <AiSection analytics={analyticsQuery.data} ai={aiQuery.data} />
+      )}
+
+      {/* ----------------------------------------- */}
+      {/* AI CHATBOT */}
+      {/* ----------------------------------------- */}
+
+      {!analyticsQuery.isLoading && analyticsQuery.data && (
+        <AiChatbot analyticsData={analyticsQuery.data} />
+      )}
+    </div>
+  );
+}
+
+// -----------------------------------------
+// PAGE WITH SUSPENSE
+// -----------------------------------------
+
+export default function AnalyticsPage() {
+  return (
+    <Suspense fallback={<Loader />}>
+      <AnalyticsPageContent />
+    </Suspense>
+  );
+}
