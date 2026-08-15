@@ -1,4 +1,5 @@
 export const getExpense = async (filters) => {
+  console.log("FILTERS RECEIVED BY getExpense:", filters);
   const params = new URLSearchParams();
 
   if (filters.search) {
@@ -9,17 +10,18 @@ export const getExpense = async (filters) => {
     params.set("category", filters.category);
   }
 
-  if (filters.date) {
-    params.set("date", filters.date);
+  if (filters.dateFilter) {
+    params.set("date", filters.dateFilter);
   }
 
-  if (filters.from) {
-    params.set("from", filters.from);
+  if (filters.startDate) {
+    params.set("from", filters.startDate);
   }
 
-  if (filters.to) {
-    params.set("to", filters.to);
+  if (filters.endDate) {
+    params.set("to", filters.endDate);
   }
+
   const response = await fetch(`/api/expense?${params.toString()}`, {
     method: "GET",
     cache: "no-store",

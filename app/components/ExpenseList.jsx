@@ -1,4 +1,5 @@
 "use client";
+
 import { MoreHorizontalIcon, Check, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,6 @@ import { formatDate } from "../utility/formatDate";
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useSearchParams } from "next/navigation";
 import { Inbox } from "lucide-react";
 
 import ConfirmationBox from "./ConfirmationBox";
@@ -28,14 +28,16 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+
 import {
   getExpense,
   deleteExpense,
   updateExpense,
 } from "../gateways/expensecalls";
+
 import Loader from "./Loader";
 
-export function ExpenseList() {
+export function ExpenseList({ filters }) {
   const [editingId, setEditingId] = useState(null);
 
   const [editData, setEditData] = useState({
@@ -48,21 +50,16 @@ export function ExpenseList() {
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [selectedExpenseId, setSelectedExpenseId] = useState(null);
 
-  const searchParams = useSearchParams();
+  const isCustomDateIncomplete =
+    filters.dateFilter === "custom" && (!filters.startDate || !filters.endDate);
 
-  const filters = {
-    search: searchParams.get("search") || "",
-    category: searchParams.get("category") || "",
-    date: searchParams.get("date") || "",
-    from: searchParams.get("from") || "",
-    to: searchParams.get("to") || "",
-  };
   const { data, isLoading, error } = useQuery({
     queryKey: ["user-data", filters],
     queryFn: () => getExpense(filters),
+    enabled: !isCustomDateIncomplete,
   });
 
-  //editing data
+  // editing data
 
   const handleEdit = (item) => {
     setEditingId(item.id);
@@ -75,7 +72,7 @@ export function ExpenseList() {
     });
   };
 
-  //saving edited data
+  // saving edited data
 
   const handleSave = (id) => {
     console.log(editData);
@@ -97,10 +94,11 @@ export function ExpenseList() {
     }));
   };
 
-  //deleting expense
+  // deleting expense
+
   const queryClient = useQueryClient();
 
-  //handling delete click
+  // handling delete click
 
   const handleDeleteClick = (id) => {
     setSelectedExpenseId(id);
@@ -116,13 +114,17 @@ export function ExpenseList() {
     setSelectedExpenseId(null);
   };
 
-  //mutations
+  // mutations
 
   const deleteMutation = useMutation({
     mutationFn: deleteExpense,
+
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["user-data"],
+      });
+
+      queryClient.invalidateQueries({
         queryKey: ["dashboard"],
       });
 
@@ -132,12 +134,14 @@ export function ExpenseList() {
 
   const updateMutation = useMutation({
     mutationFn: updateExpense,
+
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["user-data"],
+      });
+
+      queryClient.invalidateQueries({
         queryKey: ["dashboard"],
-        
-        
       });
 
       toast.success(TOAST_MESSAGES.EXPENSE_UPDATED);
@@ -149,7 +153,6 @@ export function ExpenseList() {
   if (isLoading) {
     return <Loader />;
   }
-
   return (
     <div className="w-full flex justify-center mt-10">
       <div className="w-[90%] rounded-xl border bg-white shadow-lg overflow-hidden">

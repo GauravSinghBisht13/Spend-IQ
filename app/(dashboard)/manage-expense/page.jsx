@@ -1,11 +1,10 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useState, useEffect } from "react";
 import ExpenseInput from "../../components/ExpenseInput";
 import { TypeAnimation } from "react-type-animation";
 import { ExpenseList } from "../../components/ExpenseList";
 import ExpenseFilters from "../../components/ExpenseFilters";
-import { useRouter, useSearchParams, usePathname } from "next/navigation";
 
 function ExpensePageContent() {
   const [filters, setFilters] = useState({
@@ -16,9 +15,15 @@ function ExpensePageContent() {
     endDate: "",
   });
 
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(filters.search);
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [filters.search]);
 
   const clearFilters = () => {
     setFilters({
@@ -28,8 +33,6 @@ function ExpensePageContent() {
       startDate: "",
       endDate: "",
     });
-
-    router.replace(pathname);
   };
 
   return (
@@ -64,7 +67,12 @@ function ExpensePageContent() {
         onClear={clearFilters}
       />
 
-      <ExpenseList />
+      <ExpenseList
+        filters={{
+          ...filters,
+          search: debouncedSearch,
+        }}
+      />
     </div>
   );
 }

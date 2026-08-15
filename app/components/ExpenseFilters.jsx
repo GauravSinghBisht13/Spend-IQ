@@ -1,55 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useRouter, useSearchParams, usePathname } from "next/navigation";
 
 export default function FilterBar({ filters, setFilters, onClear }) {
   const [showCustomDate, setShowCustomDate] = useState(false);
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    setShowCustomDate(filters.dateFilter === "custom");
+  }, [filters.dateFilter]);
 
   const handleDateFilter = (value) => {
     setFilters((prev) => ({
       ...prev,
       dateFilter: value,
+      ...(value !== "custom" && {
+        startDate: "",
+        endDate: "",
+      }),
     }));
-
-    const params = new URLSearchParams(searchParams.toString());
-
-    if (value) {
-      params.set("date", value);
-    } else {
-      params.delete("date");
-    }
-
-    if (value !== "custom") {
-      params.delete("from");
-      params.delete("to");
-    }
-
-    router.replace(`${pathname}?${params.toString()}`);
 
     setShowCustomDate(value === "custom");
   };
 
-  const updateQuery = (key, value) => {
-    const params = new URLSearchParams(searchParams.toString());
-
-    if (value) {
-      params.set(key, value);
-    } else {
-      params.delete(key);
-    }
-
-    router.replace(`${pathname}?${params.toString()}`);
-  };
-
   return (
     <div className="w-full flex justify-end ">
-      <div className="w-[60%] px-5 py-4  pr-20">
+      <div className="w-[60%] px-5 py-4 pr-20">
         {/* Main Filter Row */}
 
         <div className="flex items-center gap-3">
@@ -65,8 +42,6 @@ export default function FilterBar({ filters, setFilters, onClear }) {
                 ...prev,
                 search: value,
               }));
-
-              updateQuery("search", value);
             }}
             className="flex-1"
           />
@@ -82,8 +57,6 @@ export default function FilterBar({ filters, setFilters, onClear }) {
                 ...prev,
                 category: value,
               }));
-
-              updateQuery("category", value);
             }}
             className="border rounded-md h-10 px-3"
           >
@@ -136,8 +109,6 @@ export default function FilterBar({ filters, setFilters, onClear }) {
                   ...prev,
                   startDate: value,
                 }));
-
-                updateQuery("from", value);
               }}
             />
 
@@ -151,8 +122,6 @@ export default function FilterBar({ filters, setFilters, onClear }) {
                   ...prev,
                   endDate: value,
                 }));
-
-                updateQuery("to", value);
               }}
             />
           </div>

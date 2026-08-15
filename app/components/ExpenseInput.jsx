@@ -30,6 +30,9 @@ const ExpenseInput = () => {
       toast.success("Expense created Successfukky");
       queryClient.invalidateQueries({
         queryKey: ["user-data"],
+      });
+
+      queryClient.invalidateQueries({
         queryKey: ["dashboard"],
       });
 
