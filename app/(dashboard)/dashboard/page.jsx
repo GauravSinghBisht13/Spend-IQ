@@ -9,6 +9,7 @@ import ExpenseCategoryChart from "./components/ExpenseCategoryChart";
 import ExpenseTrendChart from "./components/ExpenseTrendChart";
 import DateFilter from "./components/DateFilter";
 import { useSearchParams } from "next/navigation";
+import Loader from "../../components/Loader";
 
 function DashboardContent() {
   const searchParams = useSearchParams();
@@ -24,7 +25,7 @@ function DashboardContent() {
   console.log(data);
 
   if (isLoading) {
-    return <p>Loading...</p>;
+    return <Loader />;
   }
 
   if (error) {
@@ -91,7 +92,7 @@ function DashboardContent() {
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<p>Loading...</p>}>
+    <Suspense fallback={<Loader />}>
       <DashboardContent />
     </Suspense>
   );
