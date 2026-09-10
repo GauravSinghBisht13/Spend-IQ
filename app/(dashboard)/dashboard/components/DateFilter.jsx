@@ -10,7 +10,6 @@ export default function DateFilter() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  // Local state
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
 
@@ -41,37 +40,53 @@ export default function DateFilter() {
 
   return (
     <div className="w-full flex justify-end">
-      <div className="bg-white border rounded-xl shadow-sm p-5 flex gap-4 items-end">
-        <div>
-          <label className="text-sm font-medium mb-1 block">Start Date</label>
+      <div className="w-full rounded-xl border bg-white p-4 shadow-sm sm:p-5 md:w-auto">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:flex md:items-end">
+          {/* Start Date */}
+          <div className="min-w-0">
+            <label className="mb-1 block text-xs font-medium text-gray-700 sm:text-sm">
+              Start Date
+            </label>
 
-          <Input
-            type="date"
-            value={from}
-            onChange={(e) => setFrom(e.target.value)}
-          />
+            <Input
+              type="date"
+              value={from}
+              onChange={(e) => setFrom(e.target.value)}
+              className="w-full"
+            />
+          </div>
+
+          {/* End Date */}
+          <div className="min-w-0">
+            <label className="mb-1 block text-xs font-medium text-gray-700 sm:text-sm">
+              End Date
+            </label>
+
+            <Input
+              type="date"
+              value={to}
+              onChange={(e) => setTo(e.target.value)}
+              className="w-full"
+            />
+          </div>
+
+          {/* Apply */}
+          <Button
+            className="w-full bg-green-600 hover:bg-green-700 md:w-auto"
+            onClick={applyFilter}
+          >
+            Apply
+          </Button>
+
+          {/* Clear */}
+          <Button
+            variant="outline"
+            className="w-full md:w-auto"
+            onClick={clearFilter}
+          >
+            Clear
+          </Button>
         </div>
-
-        <div>
-          <label className="text-sm font-medium mb-1 block">End Date</label>
-
-          <Input
-            type="date"
-            value={to}
-            onChange={(e) => setTo(e.target.value)}
-          />
-        </div>
-
-        <Button
-          className="bg-green-600 hover:bg-green-700"
-          onClick={applyFilter}
-        >
-          Apply
-        </Button>
-
-        <Button variant="outline" onClick={clearFilter}>
-          Clear
-        </Button>
       </div>
     </div>
   );
