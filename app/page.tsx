@@ -1,6 +1,27 @@
 import { redirect } from "next/navigation";
-import Image from "next/image";
+import { headers } from "next/headers";
 
-export default function Home() {
-  return redirect("/dashboard");
+import { auth } from "@/lib/auth";
+
+export default async function Home() {
+  console.log("🏠 Home page loaded");
+
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  console.log("🔐 Session response:", session);
+
+  if (session) {
+    console.log("✅ User is logged in");
+    console.log("👤 User:", session.user);
+    console.log("➡️ Redirecting to dashboard");
+
+    redirect("/dashboard");
+  }
+
+  console.log("❌ User is NOT logged in");
+  console.log("➡️ Redirecting to login");
+
+  redirect("/login");
 }
